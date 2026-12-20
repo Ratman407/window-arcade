@@ -132,7 +132,7 @@ function drawChimney(){
  // Santa rises from below the lip, pauses to wave, then ducks back down.
  let rise=t<1?0:t<3?(t-1)/2:t<8?1:t<10?(10-t)/2:0;
  rise=rise*rise*(3-2*rise);
- let top=Math.round(mouth-23*rise);
+ let top=Math.round(mouth-20*rise);
  const q=(x,y,c)=>{if(top+y<mouth)p(x,top+y,c)};
  const santa=[
  '.......RRRRRR.......',
@@ -158,6 +158,7 @@ function drawChimney(){
  '...WWWWWWWWWWWW.....'
  ];
  santa.forEach((row,y)=>[...row].forEach((c,x)=>{if(M[c])q(x+12,y,M[c])}));
+ if(rise>.02){q(15,2,M.W);q(14,3,M.W);q(15,3,M.W);q(16,3,M.W)}
  if(rise>.92){
   // Two waving poses, slow enough to distinguish from flicker.
   const up=Math.floor(t*2)%2===0;
