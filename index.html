@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Window Arcade | Matrix Lab</title>
 <style>
 :root{color-scheme:dark;--bg:#101519;--panel:#192128;--line:#303d45;--accent:#a7e5b5;--muted:#9eafb9}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eff5f5;font:15px system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:24px}h1{font-size:28px;margin:5px 0}h2{font-size:16px;margin:0 0 12px}p{color:var(--muted);line-height:1.5;margin:6px 0 15px}.eyebrow{font-size:11px;letter-spacing:.17em;color:var(--accent);font-weight:bold}.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;color:var(--muted);font-size:12px}input,select,button{font:inherit;color:inherit;background:#10181d;border:1px solid #43535d;border-radius:7px;padding:9px;min-width:0}input[type=number],select{width:100%;margin-top:5px}input[type=range]{width:100%;padding:0;accent-color:var(--accent)}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button:focus-visible{outline:2px solid var(--accent)}button.primary{background:var(--accent);color:#15271b;border-color:var(--accent)}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.metric{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);gap:8px;font-size:13px}.metric span{color:var(--muted)}.display{background:#090d10;border:1px solid var(--line);border-radius:9px;min-height:180px;display:flex;justify-content:center;align-items:center;padding:12px}[hidden]{display:none!important}canvas{display:block;width:min(var(--view-width,100%),var(--view-px,900px),var(--view-vh,65vh));height:auto;max-width:100%;max-height:65vh;object-fit:contain;image-rendering:pixelated}.status{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums;font-size:13px;margin:10px 0;color:var(--muted)}.controls{display:flex;justify-content:center;gap:10px;margin-top:14px;touch-action:none}.controls button{flex:1;max-width:160px;min-height:55px;user-select:none;touch-action:none}.note{font-size:12px;color:var(--muted)}@media(max-width:680px){main{padding:14px}.layout{grid-template-columns:1fr}.preview{grid-row:1}.display{min-height:120px}canvas{max-height:50vh}}
-</style></head><body><main><div class="eyebrow">WINDOW ARCADE / V1.16</div><h1>LED matrix lab</h1><p>Preview animated Christmas motifs, play games and compare real matrix layouts before buying the LEDs.</p><div class="layout"><section class="panel"><h2>Matrix configuration</h2><label>Layout preset<select id="preset"><option value="22,42,50,25">Half window · mixed pitch (924)</option><option value="44,42,25,25" selected>Half window · dense (1,848)</option><option value="48,20,50,50">Full window · coarse (960)</option><option value="88,42,25,25">Full window · dense (3,696)</option><option value="73,69,15,15">Half window · 15 mm (5,037)</option><option value="146,69,15,15">Full window · 15 mm (10,074)</option><option value="24,20,50,50">Half window · coarse (480)</option><option value="custom">Custom</option></select></label><div class="fields" style="margin-top:12px"><label>Columns<input id="cols" type="number" min="8" max="160" value="44"></label><label>Rows<input id="rows" type="number" min="12" max="100" value="42"></label><label>Horizontal pitch (mm)<input id="px" type="number" min="10" max="100" value="25"></label><label>Vertical pitch (mm)<input id="py" type="number" min="10" max="100" value="25"></label></div><button id="apply" style="width:100%;margin:12px 0">Apply layout</button><div class="metric"><span>Pixels</span><strong id="count"></strong></div><div class="metric"><span>Centre-to-centre span</span><strong id="span"></strong></div><div class="metric"><span>Est. full-white 12V draw*</span><strong id="amps"></strong></div><label style="margin-top:15px">Preview brightness <span id="blabel">65%</span><input id="bright" type="range" min="10" max="100" value="65"></label><p class="note">*Planning estimate at 8–10 mA per seed pixel, not a measured rating. Preview brightness is visual only.</p></section><section class="panel preview"><h2>Live display preview</h2><label>Display mode<select id="mode"><option value="bike" selected>Santa on a motorbike · burnout animation</option><option value="chimney">Santa popping out of a chimney</option><option value="fishing">Santa fishing · rocking tinny</option><option value="ute">Santa in a ute · pothole gag</option><option value="game">Santa's Ride · vertical runner</option><option value="auto">Santa's Ride · automatic demo</option><option value="snow">Christmas snowfall</option><option value="test">RGB / grid test</option></select></label><div class="buttons"><button class="primary" id="start">Start / restart</button><button id="pause">Pause</button></div><label style="margin-bottom:8px">Viewing distance (relative preview)<select id="distance"><option value="5">5 m · full-size reference</option><option value="10">10 m · half size</option><option value="20">20 m · quarter size</option></select></label><div class="display"><canvas id="screen" aria-label="Simulated LED matrix"></canvas></div><p class="note" id="distanceNote"></p><div class="status"><span id="state">Ready</span><span id="score">Score 0</span><span id="best">Best 0</span></div><div class="controls" id="gameControls"><button id="left" aria-label="Move left">◀ LEFT</button><button id="right" aria-label="Move right">RIGHT ▶</button></div><div class="status" id="gameLegend" style="justify-content:center;gap:18px"><span style="color:#35ef70">✚ Green present = collect</span><span style="color:#ff653a">🔥 Fire = avoid</span></div><p class="note" id="gameHelp">Use the arrow keys, A/D or the buttons. Collect bright green presents with white ribbons. Avoid flickering red-orange flames. The first 10 seconds spawn only presents, then the ride gets gradually harder. The canvas represents the actual physical pitch; mixed spacing makes pixels wider apart horizontally.</p></section></div></main>
+</style></head><body><main><div class="eyebrow">WINDOW ARCADE / V1.17</div><h1>LED matrix lab</h1><p>Preview animated Christmas motifs, play games and compare real matrix layouts before buying the LEDs.</p><div class="layout"><section class="panel"><h2>Matrix configuration</h2><label>Layout preset<select id="preset"><option value="22,42,50,25">Half window · mixed pitch (924)</option><option value="44,42,25,25" selected>Half window · dense (1,848)</option><option value="48,20,50,50">Full window · coarse (960)</option><option value="88,42,25,25">Full window · dense (3,696)</option><option value="73,69,15,15">Half window · 15 mm (5,037)</option><option value="146,69,15,15">Full window · 15 mm (10,074)</option><option value="24,20,50,50">Half window · coarse (480)</option><option value="custom">Custom</option></select></label><div class="fields" style="margin-top:12px"><label>Columns<input id="cols" type="number" min="8" max="160" value="44"></label><label>Rows<input id="rows" type="number" min="12" max="100" value="42"></label><label>Horizontal pitch (mm)<input id="px" type="number" min="10" max="100" value="25"></label><label>Vertical pitch (mm)<input id="py" type="number" min="10" max="100" value="25"></label></div><button id="apply" style="width:100%;margin:12px 0">Apply layout</button><div class="metric"><span>Artwork</span><strong id="artPack">Standard</strong></div><div class="metric"><span>Pixels</span><strong id="count"></strong></div><div class="metric"><span>Centre-to-centre span</span><strong id="span"></strong></div><div class="metric"><span>Est. full-white 12V draw*</span><strong id="amps"></strong></div><label style="margin-top:15px">Preview brightness <span id="blabel">65%</span><input id="bright" type="range" min="10" max="100" value="65"></label><p class="note">*Planning estimate at 8–10 mA per seed pixel, not a measured rating. Preview brightness is visual only.</p></section><section class="panel preview"><h2>Live display preview</h2><label>Display mode<select id="mode"><option value="bike" selected>Santa on a motorbike · burnout animation</option><option value="chimney">Santa popping out of a chimney</option><option value="fishing">Santa fishing · rocking tinny</option><option value="ute">Santa in a ute · pothole gag</option><option value="game">Santa's Ride · vertical runner</option><option value="auto">Santa's Ride · automatic demo</option><option value="snow">Christmas snowfall</option><option value="test">RGB / grid test</option></select></label><div class="buttons"><button class="primary" id="start">Start / restart</button><button id="pause">Pause</button></div><label style="margin-bottom:8px">Viewing distance (relative preview)<select id="distance"><option value="5">5 m · full-size reference</option><option value="10">10 m · half size</option><option value="20">20 m · quarter size</option></select></label><div class="display"><canvas id="screen" aria-label="Simulated LED matrix"></canvas></div><p class="note" id="distanceNote"></p><div class="status"><span id="state">Ready</span><span id="score">Score 0</span><span id="best">Best 0</span></div><div class="controls" id="gameControls"><button id="left" aria-label="Move left">◀ LEFT</button><button id="right" aria-label="Move right">RIGHT ▶</button></div><div class="status" id="gameLegend" style="justify-content:center;gap:18px"><span style="color:#35ef70">✚ Green present = collect</span><span style="color:#ff653a">🔥 Fire = avoid</span></div><p class="note" id="gameHelp">Use the arrow keys, A/D or the buttons. Collect bright green presents with white ribbons. Avoid flickering red-orange flames. The first 10 seconds spawn only presents, then the ride gets gradually harder. The canvas represents the actual physical pitch; mixed spacing makes pixels wider apart horizontally.</p></section></div></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('screen'), ctx=canvas.getContext('2d');
@@ -15,7 +15,7 @@ function sprite(cx,top,art,palette){let left=Math.round(cx-(art[0].length-1)/2);
 function bounds(){let left=Math.max(1,Math.floor(W*.21)),right=Math.min(W-2,Math.ceil(W*.79));return [left,right]}
 function playerY(){return H-9}
 function reset(start=false){let [l,r]=bounds();player=(l+r)/2;objects=[];score=0;elapsed=0;spawn=0;roadScroll=0;lastHazard=-100;dead=false;paused=false;running=start;held.left=held.right=false;$('pause').textContent='Pause';updateStatus()}
-function updateStatus(){for(const id of ['gameControls','gameLegend','gameHelp','score','best'])$(id).hidden=mode!=='game'; $('state').textContent=mode==='game'?(dead?'Game over — restart':paused?'Paused':running?(elapsed<10?'Warm-up — collect presents':elapsed<30?'Easy start':'Playing'):'Ready — press Start'):(paused?'Paused':'Demo running');$('score').textContent=mode==='game'?'Score '+score:'';$('best').textContent='Best '+best;}
+function updateStatus(){$('artPack').textContent=usesHD()&&['bike','chimney','fishing'].includes(mode)?'HD · 15 mm':'Standard';for(const id of ['gameControls','gameLegend','gameHelp','score','best'])$(id).hidden=mode!=='game'; $('state').textContent=mode==='game'?(dead?'Game over — restart':paused?'Paused':running?(elapsed<10?'Warm-up — collect presents':elapsed<30?'Easy start':'Playing'):'Ready — press Start'):(paused?'Paused':'Demo running');$('score').textContent=mode==='game'?'Score '+score:'';$('best').textContent='Best '+best;}
 function updateDistance(){const d=Number($('distance').value)||5,k=5/d,aspect=canvas.width/canvas.height;canvas.style.setProperty('--view-width',100*k+'%');canvas.style.setProperty('--view-px',canvas.width*k+'px');canvas.style.setProperty('--view-vh',50*k*aspect+'vh');const angle=2*Math.atan(W*PX/2000/d)*180/Math.PI;$('distanceNote').textContent='Approx. display width '+angle.toFixed(1)+'° at '+d+' m. Relative scale only; not calibrated to your phone or LED optics.';}
 $('distance').onchange=updateDistance;
 function apply(){let vals=['cols','rows','px','py'].map(id=>Number($(id).value));if(vals.some(x=>!Number.isFinite(x)))return;W=Math.max(8,Math.min(160,Math.round(vals[0])));H=Math.max(12,Math.min(100,Math.round(vals[1])));PX=Math.max(10,Math.min(100,vals[2]));PY=Math.max(10,Math.min(100,vals[3]));[W,H,PX,PY].forEach((v,i)=>$(['cols','rows','px','py'][i]).value=v);frame=new Uint8Array(W*H*3);let scale=Math.min(900/(W*PX),650/(H*PY),1);canvas.width=Math.max(1,Math.round(W*PX*scale));canvas.height=Math.max(1,Math.round(H*PY*scale));$('count').textContent=(W*H).toLocaleString();$('span').textContent=((W-1)*PX)+' × '+((H-1)*PY)+' mm';$('amps').textContent=(W*H*.008).toFixed(1)+'–'+(W*H*.01).toFixed(1)+' A';updateDistance();reset(mode!=='game')}
@@ -329,6 +329,122 @@ function drawUte(){
 }
 function drawSnow(){let mid=(W-1)/2;for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(y>H*.83){if(Math.abs(x-mid)<Math.max(1,W*.05)&&y<H*.94)pixel(x,y,C.trunk)}else if(y>H*.15&&Math.abs(x-mid)<(y-H*.15)*W/H*.57){let k=(x*7+y*13)%19;pixel(x,y,k===0?C.gold:k===1?C.red:C.green)}}pixel(mid,Math.floor(H*.12),C.gold);for(let i=0;i<Math.max(12,W);i++){let x=(i*17+3)%W,y=Math.floor((i*11+elapsed*(1+i%3))%H);pixel(x,y,C.white)}}
 function drawTest(){for(let y=0;y<H;y++)for(let x=0;x<W;x++)pixel(x,y,[C.red,C.green,C.blue,C.white][Math.min(3,Math.floor(x/W*4))]);let col=Math.floor(elapsed*5)%W,row=Math.floor(elapsed*5)%H;for(let y=0;y<H;y++)pixel(col,y,C.off);for(let x=0;x<W;x++)pixel(x,row,C.off);pixel(0,0,C.gold)}
-function render(){frame.fill(0);if(mode==='snow')drawSnow();else if(mode==='test')drawTest();else if(mode==='bike')drawMotorbike();else if(mode==='chimney')drawChimney();else if(mode==='fishing')drawFishing();else if(mode==='ute')drawUte();else drawGame();ctx.fillStyle='#080c10';ctx.fillRect(0,0,canvas.width,canvas.height);let dx=canvas.width/W,dy=canvas.height/H,r=Math.max(.65,Math.min(dx,dy)*.31);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let i=(y*W+x)*3;let rgb=[frame[i],frame[i+1],frame[i+2]].map(v=>Math.round(v*brightness));ctx.fillStyle=rgb.some(v=>v>0)?`rgb(${rgb.join(',')})`:'#182128';ctx.beginPath();ctx.arc((x+.5)*dx,(y+.5)*dy,r,0,Math.PI*2);ctx.fill()}}
+
+// Native 73 x 69 artwork. The 44 x 42 functions above are deliberately untouched.
+function usesHD(){return PX<=15&&PY<=15&&W>=73&&H>=69}
+const HD={red:[255,30,38],shade:[153,15,28],white:[255,247,235],cream:[213,216,210],skin:[255,174,115],nose:[245,113,85],black:[0,0,0],dark:[27,32,42],steel:[148,174,190],chrome:[215,235,250],green:[15,217,65],greenDark:[5,95,38],gold:[255,205,35],orange:[255,110,16],orangeDark:[179,62,5],water:[35,108,245],foam:[136,222,255]};
+function hdSurface(){
+ const k=Math.min(W/73,H/69),ox=(W-73*k)/2,oy=(H-69*k)/2;
+ return hdPen((x,y,c)=>{if(x>=0&&x<73&&y>=0&&y<69)pixel(ox+x*k,oy+y*k,c)});
+}
+function hdPen(p){
+ function line(x,y,u,v,c,w=1){let n=Math.max(1,Math.ceil(Math.max(Math.abs(u-x),Math.abs(v-y))*1.5));for(let i=0;i<=n;i++){let a=x+(u-x)*i/n,b=y+(v-y)*i/n;if(w===1)p(Math.round(a),Math.round(b),c);else ellipse(a,b,w/2,w/2,c)}}
+ function ellipse(x,y,rx,ry,c){for(let j=Math.ceil(y-ry);j<=y+ry;j++)for(let i=Math.ceil(x-rx);i<=x+rx;i++)if(((i-x)/rx)**2+((j-y)/ry)**2<=1)p(i,j,c)}
+ function rect(x,y,w,h,c){for(let j=0;j<h;j++)for(let i=0;i<w;i++)p(Math.round(x+i),Math.round(y+j),c)}
+ function poly(points,c){let ymin=Math.ceil(Math.min(...points.map(a=>a[1]))),ymax=Math.floor(Math.max(...points.map(a=>a[1])));for(let y=ymin;y<=ymax;y++){let xs=[];for(let i=0;i<points.length;i++){let [a,b]=points[i],[u,v]=points[(i+1)%points.length];if((b<=y&&v>y)||(v<=y&&b>y))xs.push(a+(y-b)*(u-a)/(v-b))}xs.sort((a,b)=>a-b);for(let i=0;i+1<xs.length;i+=2)for(let x=Math.ceil(xs[i]);x<=xs[i+1];x++)p(x,y,c)}for(let i=0;i<points.length;i++)line(...points[i],...points[(i+1)%points.length],c)}
+ return {p,line,ellipse,rect,poly};
+}
+function hdSantaProfile(g,x,y){
+ const {ellipse:e,poly,rect:r}=g,h=HD;
+ // Profile head, separate nose, eye, moustache and tapered beard.
+ e(x+10,y+10,8,8,h.skin);e(x+18,y+12,2.5,2,h.nose);
+ r(x+14,y+8,2,2,h.black);
+ poly([[x+3,y+11],[x+7,y+14],[x+14,y+13],[x+17,y+14],[x+15,y+20],[x+10,y+23],[x+5,y+19]],h.white);
+ e(x+13,y+14,4,1.5,h.cream);
+ poly([[x,y+6],[x+3,y-2],[x+10,y-5],[x+17,y-2],[x+20,y+5]],h.red);
+ poly([[x,y+6],[x-3,y+3],[x-5,y+9],[x-1,y+10]],h.shade);
+ r(x+1,y+5,19,3,h.white);e(x-5,y+9,2.5,2.5,h.white);
+}
+function drawMotorbikeHD(){
+ const t=elapsed%13,burn=t>=2&&t<6,x=t<2?-58+69*t/2:t<6?11:11+3.6*(t-6)**2;
+ const g=hdSurface(),h=HD;
+ for(let i=0;i<73;i+=3)g.rect(i,60,2,1,h.dark);
+ // Expanding smoke curls rise from the rear contact patch, then disperse.
+ for(let i=0;i<30;i++){let age=t-(2+i*.13);if(age<0||age>3.1)continue;let v=Math.round(170*(1-age/3.1)+25),sx=20-age*6.6+Math.sin(i*2.2)*3,sy=55-age*7.5+Math.cos(i*2)*3,r=2+age*1.65;g.ellipse(sx,sy,r,r*.8,[v,v,v]);if(age<1.4)g.ellipse(sx-1,sy-1,r*.55,r*.45,[v+30,v+30,v+30])}
+ const q=hdPen((a,b,c)=>g.p(Math.round(x+a),b,c)),{ellipse:e,line:l,poly,rect:r}=q;
+ function wheel(cx,spin){e(cx,50,9,9,h.dark);e(cx,50,7.5,7.5,h.steel);e(cx,50,6,6,h.black);for(let k=0;k<5;k++){let a=spin+k*Math.PI*2/5;l(cx,50,cx+Math.cos(a)*6,50+Math.sin(a)*6,h.chrome)}e(cx,50,2,2,h.white)}
+ wheel(8,burn?t*17:t*6);wheel(43,burn?12:t*6);
+ // Frame, rear suspension, V twin, exhaust and angled front fork.
+ l(8,50,20,35,h.chrome,2);l(20,35,33,37,h.chrome,2);l(33,37,27,50,h.chrome,2);l(8,50,27,50,h.steel,2);
+ l(43,50,35,29,h.chrome,2);l(46,49,38,29,h.steel,2);l(35,29,31,23,h.chrome,2);l(31,23,27,23,h.chrome,2);
+ poly([[2,40],[5,37],[11,37],[17,41],[16,43],[8,39],[3,42]],h.green);
+ poly([[35,41],[39,37],[46,37],[51,41],[50,43],[44,39],[37,43]],h.green);
+ poly([[24,28],[29,25],[37,26],[39,31],[34,35],[24,34],[22,31]],h.greenDark);
+ poly([[24,28],[29,26],[36,27],[37,30],[29,32],[24,31]],h.green);l(25,28,34,28,[115,255,140]);
+ r(12,32,13,3,h.dark);l(12,32,24,32,h.steel);
+ poly([[18,39],[16,35],[20,35],[24,43],[28,35],[32,35],[30,41],[26,47],[22,47]],h.steel);
+ for(let i=0;i<4;i++){l(18+i,37+i*2,21+i,37+i*2,h.chrome);l(28-i,37+i*2,31-i,37+i*2,h.chrome)}
+ l(12,51,32,51,h.chrome,2);l(10,54,29,54,h.steel,2);
+ r(38,27,4,5,h.gold);r(41,28,2,3,h.white);r(0,38,3,3,h.red);
+ // Bent riding pose, boots on pegs, hands on handlebars.
+ e(18,23,8,10,h.red);poly([[12,26],[23,27],[28,32],[29,36],[25,37],[20,32],[12,32]],h.red);
+ l(13,29,24,29,h.dark,2);r(21,28,3,3,h.gold);
+ l(21,32,28,38,h.red,4);l(28,38,28,44,h.shade,4);r(26,44,6,3,h.dark);l(26,46,32,46,h.steel);
+ l(21,19,27,23,h.red,5);l(27,23,32,24,h.red,4);e(32,24,2,2,h.white);
+ hdSantaProfile(q,12,10);
+}
+function drawChimneyHD(){
+ const t=elapsed%12,g=hdSurface(),h=HD;
+ for(const [x,y] of [[6,9],[16,20],[59,7],[65,24],[10,32]]){let c=(Math.floor(t*1.5+x)%3===0)?h.gold:h.steel;g.p(x,y,c);g.line(x-2,y,x+2,y,c);g.line(x,y-2,x,y+2,c)}
+ g.poly([[1,59],[23,41],[49,41],[71,59],[71,65],[1,65]],[35,63,45]);
+ g.line(1,59,23,41,h.white,2);g.line(49,41,71,59,h.white,2);
+ for(let y=52;y<66;y+=5)for(let x=4+(y%2)*3;x<70;x+=9)if(y>=59||x<16||x>56)g.line(x,y,x+5,y,[65,110,76]);
+ const rise=t<1?0:t<3?(t-1)/2:t<8?1:t<10?(10-t)/2:0;
+ const top=42-37*rise*rise*(3-2*rise);
+ const q=hdPen((x,y,c)=>{if(y+top<42)g.p(x,Math.round(y+top),c)}),h2=h;
+ const {ellipse:e,rect:r,poly,line:l}=q;
+ e(36,26,15,14,h.red);l(25,34,47,34,h.dark,3);r(33,32,6,5,h.gold);r(35,33,2,3,h.dark);
+ e(36,14,11,11,h.skin);
+ e(31,12,1.5,2,h.black);e(41,12,1.5,2,h.black);e(36,16,3,2,h.nose);
+ e(27,17,2.5,2,h.nose);e(45,17,2.5,2,h.nose);
+ poly([[25,17],[28,20],[36,18],[44,20],[47,17],[45,26],[40,31],[35,32],[29,28],[26,24]],h.white);
+ e(32,19,5,2,h.cream);e(40,19,5,2,h.cream);l(34,23,39,23,h.shade);
+ poly([[23,8],[27,1],[33,-2],[41,-1],[46,3],[49,8]],h.red);r(23,7,27,4,h.white);
+ poly([[28,1],[21,0],[17,5],[17,9],[23,6]],h.shade);e(17,8,3,3,h.white);
+ if(rise>.9){let up=Math.floor(t*2)%2===0,ex=up?52:55,ey=up?13:22;l(45,27,50,23,h.red,5);l(50,23,ex,ey,h.red,5);e(ex,ey,3,3,h.white);l(ex-2,ey-2,ex-3,ey-5,h.white,2)}
+ // Staggered brick courses and snow cap conceal Santa as he ducks.
+ for(let y=43;y<63;y++)for(let x=22;x<=50;x++){let row=Math.floor((y-43)/5),seam=(y-43)%5===4||(x-22+(row%2)*4)%9===0;g.p(x,y,seam?[92,42,30]:(y%5===0?[233,105,48]:[174,53,26]))}
+ g.rect(20,41,33,3,h.white);g.line(22,44,50,44,[190,195,195]);g.rect(22,63,29,1,[220,108,60]);
+}
+function drawFishingHD(){
+ const t=elapsed%12,g=hdSurface(),h=HD;
+ const wave=x=>53+4*Math.sin(2*Math.PI*(x/49-t/6));
+ const left=wave(9),right=wave(44),roll=Math.atan2(right-left,35),bob=(left+right)/2-53;
+ for(let x=0;x<73;x++){let y=wave(x);g.p(x,Math.round(y),h.foam);g.p(x,Math.round(y+1),h.water);for(let k=1;k<=3;k++)if((x+Math.floor(t*6)+k*9)%17<9)g.p(x,Math.round(y+3+k*3),[15,50+k*18,145+k*25]);}
+ // Render the whole boat and its passenger to a local layer, then rotate the layer.
+ const layer=new Map(),q=hdPen((x,y,c)=>{if(x>=0&&x<73&&y>=0&&y<69)layer.set(y*73+x,c)});
+ const {ellipse:e,rect:r,poly,line:l}=q;
+ poly([[5,46],[47,46],[54,42],[51,51],[43,57],[13,57],[6,52]],h.orangeDark);
+ poly([[7,47],[48,47],[50,45],[47,51],[42,55],[14,55],[8,51]],h.orange);
+ l(7,47,48,47,h.white,2);l(14,54,42,54,[255,191,75],2);
+ l(16,50,43,50,[255,148,35]);for(let x=15;x<44;x+=7)q.p(x,52,h.steel);
+ r(9,44,12,2,h.steel);r(32,44,12,2,h.steel);
+ poly([[1,42],[6,42],[8,45],[6,48],[2,48]],h.steel);r(2,48,3,7,h.dark);l(2,56,7,56,h.chrome,2);r(2,43,4,1,h.red);
+ e(22,34,9,12,h.red);l(15,40,28,40,h.dark,2);r(25,39,3,3,h.gold);
+ l(23,42,31,44,h.red,4);r(29,44,5,3,h.dark);
+ hdSantaProfile(q,14,15);
+ const angle=t<1.6?-1.1+t*.46:t<5.7?-.36:t<7.8?-.36-(t-5.7)*.49:t<9.2?-1.39:t<10.2?-1.39+(t-9.2)*.29:-1.1;
+ let hx=31,hy=36,tx=hx+Math.cos(angle)*24,ty=hy+Math.sin(angle)*24;
+ const bend=t>=5.7&&t<7.8?Math.sin((t-5.7)/2.1*Math.PI)*5:0;
+ l(23,33,28,35,h.red,5);l(28,35,hx,hy,h.red,4);e(hx,hy,2,2,h.white);
+ l(hx,hy,(hx+tx)/2,(hy+ty)/2-bend,h.gold,2);l((hx+tx)/2,(hy+ty)/2-bend,tx,ty,h.gold);e(hx-1,hy+2,2,2,h.steel);
+ const transform=(x,y)=>[27+(x-27)*Math.cos(roll)-(y-52)*Math.sin(roll),52+bob+(x-27)*Math.sin(roll)+(y-52)*Math.cos(roll)];
+ const [tipX,tipY]=transform(tx,ty),[overX,overY]=transform(40,23),[landX,landY]=transform(40,40);
+ function fish(pen,x,y){pen.ellipse(x,y,5,3,h.gold);pen.poly([[x+4,y],[x+8,y-4],[x+8,y+4]],h.green);pen.poly([[x-2,y-2],[x+1,y-5],[x+3,y-2]],h.orange);pen.p(Math.round(x-3),Math.round(y-1),h.black);pen.line(x-1,y+1,x+3,y+1,h.white)}
+ if(t>=9.35){let flop=t<10.15?Math.sin((t-9.35)*23)*1.4:0;fish(q,39,41+flop);l(34,46,48,46,h.white,2)}
+ // Inverse sampling prevents holes in the rotated artwork.
+ for(let y=0;y<69;y++)for(let x=0;x<73;x++){let dx=x-27,dy=y-52-bob,xx=Math.round(27+dx*Math.cos(roll)+dy*Math.sin(roll)),yy=Math.round(52-dx*Math.sin(roll)+dy*Math.cos(roll));if(xx>=0&&xx<73&&yy>=0&&yy<69){let c=layer.get(yy*73+xx);if(c)g.p(x,y,c)}}
+ let fx,fy;
+ if(t<1.6){fx=tipX+(63-tipX)*t/1.6;fy=tipY+(wave(63)-tipY)*t/1.6}
+ else if(t<5.7){fx=63;fy=wave(63)}
+ else if(t<7.8){let u=(t-5.7)/2.1;fx=63-8*u;fy=wave(fx)-32*u}
+ else if(t<8.8){let u=t-7.8;fx=55+(overX-55)*u;fy=wave(55)-32+(overY-(wave(55)-32))*u}
+ else if(t<9.35){let u=(t-8.8)/.55;fx=overX+(landX-overX)*u;fy=overY+(landY-overY)*u*u}
+ if(t<8.8)g.line(tipX,tipY,fx,fy,h.white);
+ if(t<5.7){g.rect(Math.round(fx),Math.round(fy)-1,2,2,h.red);g.p(Math.round(fx),Math.round(fy)+1,h.white)}
+ else if(t<9.35){fish(g,fx,fy);if(t<6.55)for(let i=0;i<8;i++){let a=i*1.1,d=(t-5.7)*12;g.p(Math.round(63+Math.sin(a)*d),Math.round(wave(63)-Math.abs(Math.cos(a))*d),h.foam)}}
+}
+
+function render(){frame.fill(0);if(mode==='snow')drawSnow();else if(mode==='test')drawTest();else if(mode==='bike')(usesHD()?drawMotorbikeHD:drawMotorbike)();else if(mode==='chimney')(usesHD()?drawChimneyHD:drawChimney)();else if(mode==='fishing')(usesHD()?drawFishingHD:drawFishing)();else if(mode==='ute')drawUte();else drawGame();ctx.fillStyle='#080c10';ctx.fillRect(0,0,canvas.width,canvas.height);let dx=canvas.width/W,dy=canvas.height/H,r=Math.max(.65,Math.min(dx,dy)*.31);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let i=(y*W+x)*3;let rgb=[frame[i],frame[i+1],frame[i+2]].map(v=>Math.round(v*brightness));ctx.fillStyle=rgb.some(v=>v>0)?`rgb(${rgb.join(',')})`:'#182128';ctx.beginPath();ctx.arc((x+.5)*dx,(y+.5)*dy,r,0,Math.PI*2);ctx.fill()}}
 function loop(t){let dt=last?Math.min((t-last)/1000,.05):0;last=t;step(dt);render();requestAnimationFrame(loop)}apply();requestAnimationFrame(loop);
 </script></body></html>
