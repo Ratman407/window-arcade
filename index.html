@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Window Arcade | Matrix Lab</title>
 <style>
 :root{color-scheme:dark;--bg:#101519;--panel:#192128;--line:#303d45;--accent:#a7e5b5;--muted:#9eafb9}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eff5f5;font:15px system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:24px}h1{font-size:28px;margin:5px 0}h2{font-size:16px;margin:0 0 12px}p{color:var(--muted);line-height:1.5;margin:6px 0 15px}.eyebrow{font-size:11px;letter-spacing:.17em;color:var(--accent);font-weight:bold}.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;color:var(--muted);font-size:12px}input,select,button{font:inherit;color:inherit;background:#10181d;border:1px solid #43535d;border-radius:7px;padding:9px;min-width:0}input[type=number],select{width:100%;margin-top:5px}input[type=range]{width:100%;padding:0;accent-color:var(--accent)}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button:focus-visible{outline:2px solid var(--accent)}button.primary{background:var(--accent);color:#15271b;border-color:var(--accent)}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.metric{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);gap:8px;font-size:13px}.metric span{color:var(--muted)}.display{background:#090d10;border:1px solid var(--line);border-radius:9px;min-height:180px;display:flex;justify-content:center;align-items:center;padding:12px}[hidden]{display:none!important}canvas{display:block;width:min(var(--view-width,100%),var(--view-px,900px),var(--view-vh,65vh));height:auto;max-width:100%;max-height:65vh;object-fit:contain;image-rendering:pixelated}.status{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums;font-size:13px;margin:10px 0;color:var(--muted)}.controls{display:flex;justify-content:center;gap:10px;margin-top:14px;touch-action:none}.controls button{flex:1;max-width:160px;min-height:55px;user-select:none;touch-action:none}.note{font-size:12px;color:var(--muted)}@media(max-width:680px){main{padding:14px}.layout{grid-template-columns:1fr}.preview{grid-row:1}.display{min-height:120px}canvas{max-height:50vh}}
-</style></head><body><main><div class="eyebrow">WINDOW ARCADE / V1.7</div><h1>LED matrix lab</h1><p>Preview animated Christmas motifs, play games and compare real matrix layouts before buying the LEDs.</p><div class="layout"><section class="panel"><h2>Matrix configuration</h2><label>Layout preset<select id="preset"><option value="22,42,50,25">Half window · mixed pitch (924)</option><option value="44,42,25,25" selected>Half window · dense (1,848)</option><option value="48,20,50,50">Full window · coarse (960)</option><option value="88,42,25,25">Full window · dense (3,696)</option><option value="24,20,50,50">Half window · coarse (480)</option><option value="custom">Custom</option></select></label><div class="fields" style="margin-top:12px"><label>Columns<input id="cols" type="number" min="8" max="160" value="44"></label><label>Rows<input id="rows" type="number" min="12" max="100" value="42"></label><label>Horizontal pitch (mm)<input id="px" type="number" min="10" max="100" value="25"></label><label>Vertical pitch (mm)<input id="py" type="number" min="10" max="100" value="25"></label></div><button id="apply" style="width:100%;margin:12px 0">Apply layout</button><div class="metric"><span>Pixels</span><strong id="count"></strong></div><div class="metric"><span>Centre-to-centre span</span><strong id="span"></strong></div><div class="metric"><span>Est. full-white 12V draw*</span><strong id="amps"></strong></div><label style="margin-top:15px">Preview brightness <span id="blabel">65%</span><input id="bright" type="range" min="10" max="100" value="65"></label><p class="note">*Planning estimate at 8–10 mA per seed pixel, not a measured rating. Preview brightness is visual only.</p></section><section class="panel preview"><h2>Live display preview</h2><label>Display mode<select id="mode"><option value="bike" selected>Santa on a motorbike · burnout animation</option><option value="chimney">Santa popping out of a chimney</option><option value="fishing">Santa fishing · cast and catch</option><option value="ute">Santa in a ute · pothole gag</option><option value="game">Santa's Ride · vertical runner</option><option value="auto">Santa's Ride · automatic demo</option><option value="snow">Christmas snowfall</option><option value="test">RGB / grid test</option></select></label><div class="buttons"><button class="primary" id="start">Start / restart</button><button id="pause">Pause</button></div><label style="margin-bottom:8px">Viewing distance (relative preview)<select id="distance"><option value="5">5 m · full-size reference</option><option value="10">10 m · half size</option><option value="20">20 m · quarter size</option></select></label><div class="display"><canvas id="screen" aria-label="Simulated LED matrix"></canvas></div><p class="note" id="distanceNote"></p><div class="status"><span id="state">Ready</span><span id="score">Score 0</span><span id="best">Best 0</span></div><div class="controls" id="gameControls"><button id="left" aria-label="Move left">◀ LEFT</button><button id="right" aria-label="Move right">RIGHT ▶</button></div><div class="status" id="gameLegend" style="justify-content:center;gap:18px"><span style="color:#35ef70">✚ Green present = collect</span><span style="color:#ff653a">🔥 Fire = avoid</span></div><p class="note" id="gameHelp">Use the arrow keys, A/D or the buttons. Collect bright green presents with white ribbons. Avoid flickering red-orange flames. The first 10 seconds spawn only presents, then the ride gets gradually harder. The canvas represents the actual physical pitch; mixed spacing makes pixels wider apart horizontally.</p></section></div></main>
+</style></head><body><main><div class="eyebrow">WINDOW ARCADE / V1.8</div><h1>LED matrix lab</h1><p>Preview animated Christmas motifs, play games and compare real matrix layouts before buying the LEDs.</p><div class="layout"><section class="panel"><h2>Matrix configuration</h2><label>Layout preset<select id="preset"><option value="22,42,50,25">Half window · mixed pitch (924)</option><option value="44,42,25,25" selected>Half window · dense (1,848)</option><option value="48,20,50,50">Full window · coarse (960)</option><option value="88,42,25,25">Full window · dense (3,696)</option><option value="24,20,50,50">Half window · coarse (480)</option><option value="custom">Custom</option></select></label><div class="fields" style="margin-top:12px"><label>Columns<input id="cols" type="number" min="8" max="160" value="44"></label><label>Rows<input id="rows" type="number" min="12" max="100" value="42"></label><label>Horizontal pitch (mm)<input id="px" type="number" min="10" max="100" value="25"></label><label>Vertical pitch (mm)<input id="py" type="number" min="10" max="100" value="25"></label></div><button id="apply" style="width:100%;margin:12px 0">Apply layout</button><div class="metric"><span>Pixels</span><strong id="count"></strong></div><div class="metric"><span>Centre-to-centre span</span><strong id="span"></strong></div><div class="metric"><span>Est. full-white 12V draw*</span><strong id="amps"></strong></div><label style="margin-top:15px">Preview brightness <span id="blabel">65%</span><input id="bright" type="range" min="10" max="100" value="65"></label><p class="note">*Planning estimate at 8–10 mA per seed pixel, not a measured rating. Preview brightness is visual only.</p></section><section class="panel preview"><h2>Live display preview</h2><label>Display mode<select id="mode"><option value="bike" selected>Santa on a motorbike · burnout animation</option><option value="chimney">Santa popping out of a chimney</option><option value="fishing">Santa fishing · cast and catch</option><option value="ute">Santa in a ute · pothole gag</option><option value="game">Santa's Ride · vertical runner</option><option value="auto">Santa's Ride · automatic demo</option><option value="snow">Christmas snowfall</option><option value="test">RGB / grid test</option></select></label><div class="buttons"><button class="primary" id="start">Start / restart</button><button id="pause">Pause</button></div><label style="margin-bottom:8px">Viewing distance (relative preview)<select id="distance"><option value="5">5 m · full-size reference</option><option value="10">10 m · half size</option><option value="20">20 m · quarter size</option></select></label><div class="display"><canvas id="screen" aria-label="Simulated LED matrix"></canvas></div><p class="note" id="distanceNote"></p><div class="status"><span id="state">Ready</span><span id="score">Score 0</span><span id="best">Best 0</span></div><div class="controls" id="gameControls"><button id="left" aria-label="Move left">◀ LEFT</button><button id="right" aria-label="Move right">RIGHT ▶</button></div><div class="status" id="gameLegend" style="justify-content:center;gap:18px"><span style="color:#35ef70">✚ Green present = collect</span><span style="color:#ff653a">🔥 Fire = avoid</span></div><p class="note" id="gameHelp">Use the arrow keys, A/D or the buttons. Collect bright green presents with white ribbons. Avoid flickering red-orange flames. The first 10 seconds spawn only presents, then the ride gets gradually harder. The canvas represents the actual physical pitch; mixed spacing makes pixels wider apart horizontally.</p></section></div></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('screen'), ctx=canvas.getContext('2d');
@@ -202,51 +202,67 @@ function drawFishing(){
 }
 const UTE_FONT={F:['11111','10000','10000','11110','10000','10000','10000'],U:['10001','10001','10001','10001','10001','10001','01110'],C:['01111','10000','10000','10000','10000','10000','01111'],K:['10001','10010','10100','11000','10100','10010','10001'],'!':['1','1','1','1','1','0','1']};
 function drawUte(){
- const t=elapsed%12,{p,line,path,disk}=motif();
- // Ute is side-on, driving to the right. Road moves beneath it.
- const impact=4.8,age=t-impact;
- let x=t<2?-33+38*t/2:t<7.6?5:5+(t-7.6)*11;
- let dip=age>=0&&age<.26?Math.sin(age/.26*Math.PI)*3:0;
- let jump=age>=.26&&age<.85?-Math.sin((age-.26)/.59*Math.PI)*3:0;
- const j=dip+jump,base=24;
- let hole=30+(impact-t)*10;
- for(let a=0;a<44;a++)if(Math.abs(a-hole)>3)p(a,36,[65,75,90]);
- if(hole>-4&&hole<48){path([[hole-4,36],[hole-2,38],[hole+2,38],[hole+4,36]],M.C)}
+ const t=elapsed%12,{p,line,path}=motif(),impact=4.8,age=t-impact;
+ const x=t<2?-37+41*t/2:t<7.6?4:4+(t-7.6)*12;
+ const dip=age>=0&&age<.25?Math.sin(age/.25*Math.PI)*2:0;
+ const rebound=age>=.25&&age<.85?-Math.sin((age-.25)/.6*Math.PI)*3:0;
+ const j=dip+rebound,base=24,hole=33+(impact-t)*10;
+ const blue=[35,110,255],light=[90,175,255],silver=[165,185,205],glass=[24,50,80],tyre=[45,50,58];
  const q=(a,b,c)=>p(x+a,base+b+j,c);
- const art=(a,b,rows,pal=M)=>rows.forEach((row,y)=>[...row].forEach((c,i)=>{if(pal[c])q(a+i,b+y,pal[c])}));
- // Clearly separate tray (left) from cab and bonnet (right).
- art(0,-9,[
- '..............RRRRRRRRR.........',
- '.............RRCCCCCCCRR........',
- '............RRCCCCCCCCCRR.......',
- 'RRRRRRRRRRRRRRCCCCCCCCCCRR......',
- 'RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR..',
- 'RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR.',
- 'RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR',
- 'RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR',
- 'WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW',
- '.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDD.'
- ]);
- // Santa's hat and beard are visible in the side window.
- art(16,-9,['..RRR..','.RRRRR.','WWWWWWW','..SSKS.','..WWWS.','...WWW.']);
- q(1,-3,M.O);q(30,-3,M.Y);q(31,-3,M.W);q(24,-2,M.D);
- function wheel(cx){for(let yy=-4;yy<=4;yy++)for(let xx=-4;xx<=4;xx++){let d=Math.hypot(xx,yy);if(d<=4.5)q(cx+xx,7+yy,d>=3.2?M.W:M.K)}
-  for(let k=0;k<3;k++){let a=t*8+k*Math.PI*2/3;line(x+cx,base+7+j,x+cx+Math.cos(a)*3,base+7+j+Math.sin(a)*3,M.C)}
+ const fill=(a,b,w,h,c)=>{for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)q(a+xx,b+yy,c)};
+ // Road and clearly visible depression.
+ for(let i=0;i<44;i++)if(Math.abs(i-hole)>3)p(i,36,[65,75,90]);
+ if(hole>-4&&hole<48)path([[hole-4,36],[hole-2,38],[hole+2,38],[hole+4,36]],silver);
+ // Single-cab 4WD with a separate alloy flat tray, upright cab, sloped windshield and long bonnet.
+ // Open air above the tray is deliberately left blank.
+ fill(1,0,14,1,silver);fill(1,1,14,3,blue);fill(1,-2,1,3,silver);fill(13,-4,1,5,silver);
+ fill(2,4,31,2,blue);
+ const cab=[
+ '...............BBBBBBBBB............',
+ '..............BBBBBBBBBBB...........',
+ '..............BGGGGGGGBBBB..........',
+ '..............BGGGGGGGGBBBB.........',
+ '..............BGGGGGGGGGBBBB........',
+ '..............BGGGGGGGGGGBBBB.......',
+ '..............BBBBBBBBBBBBBBB.......',
+ '..............BBBBBBBBBBBBBBBBBBBB..',
+ '..............BBBBBBBBBBBBBBBBBBBBB.',
+ '..............BBBBBBBBBBBBBBBBBBBBBB',
+ '..............BBBBBBBBBBBBBBBBBBBBBB',
+ '..............BBBBBBBBBBBBBBBBBBBBBB',
+ '..............BBBBBBBBBBBBBBBBBBBBB.'
+ ];
+ cab.forEach((row,y)=>[...row].forEach((ch,i)=>{if(ch==='B')q(i,y-10,blue);else if(ch==='G')q(i,y-10,glass)}));
+ // Bonnet highlight, door seam/handle, bullbar and lamps.
+ for(let i=27;i<=33;i++)q(i,-3,light);
+ for(let y=-3;y<=3;y++)q(25,y,[14,60,155]);
+ q(22,-2,silver);q(23,-2,silver);q(14,-4,light);
+ fill(34,-1,2,2,M.W);fill(34,2,2,3,silver);fill(0,0,1,2,M.R);fill(0,3,3,1,silver);
+ // Santa inside the cab, facing the bonnet.
+ const driver=['..RRR..','.RRRRR.','WWWWWWW','..SSKS.','..WWWS.','...WWW.'];
+ driver.forEach((row,y)=>[...row].forEach((ch,i)=>{if(M[ch])q(16+i,y-9,M[ch])}));
+ // Wheel arches cut into the lower body: tyres are attached, not floating.
+ function wheel(cx){
+  for(let yy=-5;yy<=5;yy++)for(let xx=-5;xx<=5;xx++){
+   let d=Math.hypot(xx,yy);
+   if(d<=5.2&&yy<0)q(cx+xx,6+yy,M.K);
+   if(d<=4.45)q(cx+xx,6+yy,d>=3.15?tyre:silver);
+   if(d<=2.35)q(cx+xx,6+yy,M.K);
+  }
+  for(let k=0;k<3;k++){let a=t*8+k*Math.PI*2/3;line(x+cx,base+6+j,x+cx+Math.cos(a)*2.5,base+6+j+Math.sin(a)*2.5,silver)}
+  q(cx,6,M.W);
  }
- wheel(7);wheel(25);
- // Large gifts leave the tray in three staggered ballistic arcs.
- const gifts=[[2,-11,M.G,0],[7,-13,M.Y,.09],[11,-10,M.C,.18]];
- for(const [gx,gy,col,delay] of gifts){
-  let z=age-delay-.10,u=Math.max(0,Math.min(1,z/1.5));
-  let h=z>0&&z<1.5?Math.sin(u*Math.PI)*(10+delay*13):0;
-  let left=x+gx-(z>0&&z<1.5?Math.sin(u*Math.PI)*delay*10:0),top=base+gy+j-h;
+ wheel(7);wheel(29);
+ // Boxes resting on the tray, then a big staggered bounce.
+ for(const [gx,gy,col,delay] of [[2,-5,M.G,0],[6,-7,M.Y,.09],[10,-5,M.R,.18]]){
+  let z=age-delay-.10,u=Math.max(0,Math.min(1,z/1.45));
+  let h=z>0&&z<1.45?Math.sin(u*Math.PI)*(11+delay*8):0;
+  let left=x+gx-(h?Math.sin(u*Math.PI)*delay*6:0),top=Math.max(9,base+gy+j-h);
   for(let yy=0;yy<4;yy++)for(let xx=0;xx<4;xx++)p(left+xx,top+yy,xx===1||yy===1?M.W:col);
  }
- // Fixed, fully in-bounds speech text; visible long enough to read.
  if(age>=.15&&age<2.45){
-  let xx=16;
-  for(const ch of 'FUCK!'){let g=UTE_FONT[ch];g.forEach((row,y)=>[...row].forEach((v,i)=>{if(v==='1')p(xx+i,1+y,M.W)}));xx+=g[0].length+1}
-  path([[14,9],[28,9],[26,12]],M.Y);
+  let xx=16;for(const ch of 'FUCK!'){let g=UTE_FONT[ch];g.forEach((row,y)=>[...row].forEach((v,i)=>{if(v==='1')p(xx+i,1+y,M.W)}));xx+=g[0].length+1}
+  path([[23,9],[30,9],[26,12]],M.Y);
  }
 }
 function drawSnow(){let mid=(W-1)/2;for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(y>H*.83){if(Math.abs(x-mid)<Math.max(1,W*.05)&&y<H*.94)pixel(x,y,C.trunk)}else if(y>H*.15&&Math.abs(x-mid)<(y-H*.15)*W/H*.57){let k=(x*7+y*13)%19;pixel(x,y,k===0?C.gold:k===1?C.red:C.green)}}pixel(mid,Math.floor(H*.12),C.gold);for(let i=0;i<Math.max(12,W);i++){let x=(i*17+3)%W,y=Math.floor((i*11+elapsed*(1+i%3))%H);pixel(x,y,C.white)}}
