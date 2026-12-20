@@ -2,11 +2,11 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Window Arcade | Matrix Lab</title>
 <style>
 :root{color-scheme:dark;--bg:#101519;--panel:#192128;--line:#303d45;--accent:#a7e5b5;--muted:#9eafb9}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eff5f5;font:15px system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:24px}h1{font-size:28px;margin:5px 0}h2{font-size:16px;margin:0 0 12px}p{color:var(--muted);line-height:1.5;margin:6px 0 15px}.eyebrow{font-size:11px;letter-spacing:.17em;color:var(--accent);font-weight:bold}.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;color:var(--muted);font-size:12px}input,select,button{font:inherit;color:inherit;background:#10181d;border:1px solid #43535d;border-radius:7px;padding:9px;min-width:0}input[type=number],select{width:100%;margin-top:5px}input[type=range]{width:100%;padding:0;accent-color:var(--accent)}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button:focus-visible{outline:2px solid var(--accent)}button.primary{background:var(--accent);color:#15271b;border-color:var(--accent)}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.metric{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);gap:8px;font-size:13px}.metric span{color:var(--muted)}.display{background:#090d10;border:1px solid var(--line);border-radius:9px;min-height:180px;display:flex;justify-content:center;align-items:center;padding:12px}[hidden]{display:none!important}canvas{display:block;width:min(var(--view-width,100%),var(--view-px,900px),var(--view-vh,65vh));height:auto;max-width:100%;max-height:65vh;object-fit:contain;image-rendering:pixelated}.status{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums;font-size:13px;margin:10px 0;color:var(--muted)}.controls{display:flex;justify-content:center;gap:10px;margin-top:14px;touch-action:none}.controls button{flex:1;max-width:160px;min-height:55px;user-select:none;touch-action:none}.note{font-size:12px;color:var(--muted)}@media(max-width:680px){main{padding:14px}.layout{grid-template-columns:1fr}.preview{grid-row:1}.display{min-height:120px}canvas{max-height:50vh}}
-</style></head><body><main><div class="eyebrow">WINDOW ARCADE / V1.24</div><h1>LED matrix lab</h1><p>Preview animated Christmas motifs, play games and compare real matrix layouts before buying the LEDs.</p><div class="layout"><section class="panel"><h2>Matrix configuration</h2><label>Layout preset<select id="preset"><option value="22,42,50,25">Half window · mixed pitch (924)</option><option value="44,42,25,25" selected>Half window · dense (1,848)</option><option value="48,20,50,50">Full window · coarse (960)</option><option value="88,42,25,25">Full window · dense (3,696)</option><option value="73,69,15,15">Half window · 15 mm (5,037)</option><option value="146,69,15,15">Full window · 15 mm (10,074)</option><option value="24,20,50,50">Half window · coarse (480)</option><option value="custom">Custom</option></select></label><div class="fields" style="margin-top:12px"><label>Columns<input id="cols" type="number" min="8" max="160" value="44"></label><label>Rows<input id="rows" type="number" min="12" max="100" value="42"></label><label>Horizontal pitch (mm)<input id="px" type="number" min="10" max="100" value="25"></label><label>Vertical pitch (mm)<input id="py" type="number" min="10" max="100" value="25"></label></div><button id="apply" style="width:100%;margin:12px 0">Apply layout</button><div class="metric"><span>Artwork</span><strong id="artPack">Standard</strong></div><div class="metric"><span>Pixels</span><strong id="count"></strong></div><div class="metric"><span>Centre-to-centre span</span><strong id="span"></strong></div><div class="metric"><span>Est. full-white 12V draw*</span><strong id="amps"></strong></div><label style="margin-top:15px">Preview brightness <span id="blabel">65%</span><input id="bright" type="range" min="10" max="100" value="65"></label><p class="note">*Planning estimate at 8–10 mA per seed pixel, not a measured rating. Preview brightness is visual only.</p></section><section class="panel preview"><h2>Live display preview</h2><label>Display mode<select id="mode"><option value="bike" selected>Santa on a motorbike · burnout animation</option><option value="chimney">Santa popping out of a chimney</option><option value="stuck">Santa stuck in the chimney · kicking boots</option><option value="train">Christmas steam train · three carriages</option><option value="fishing">Santa fishing · rocking tinny</option><option value="ute">Santa in a ute · pothole gag</option><option value="kenworth">Santa in a Kenworth T909</option><option value="game">Santa's Ride · vertical runner</option><option value="auto">Santa's Ride · automatic demo</option><option value="snow">Christmas snowfall</option><option value="test">RGB / grid test</option></select></label><div class="buttons"><button class="primary" id="start">Start / restart</button><button id="pause">Pause</button></div><label style="margin-bottom:8px">Viewing distance (relative preview)<select id="distance"><option value="5">5 m · full-size reference</option><option value="10">10 m · half size</option><option value="20">20 m · quarter size</option></select></label><div class="display"><canvas id="screen" aria-label="Simulated LED matrix"></canvas></div><p class="note" id="distanceNote"></p><div class="status"><span id="state">Ready</span><span id="score">Score 0</span><span id="best">Best 0</span></div><div class="controls" id="gameControls"><button id="left" aria-label="Move left">◀ LEFT</button><button id="right" aria-label="Move right">RIGHT ▶</button></div><div class="status" id="gameLegend" style="justify-content:center;gap:18px"><span style="color:#35ef70">✚ Green present = collect</span><span style="color:#ff653a">🔥 Fire = avoid</span></div><p class="note" id="gameHelp">Use the arrow keys, A/D or the buttons. Collect bright green presents with white ribbons. Avoid flickering red-orange flames. The first 10 seconds spawn only presents, then the ride gets gradually harder. The canvas represents the actual physical pitch; mixed spacing makes pixels wider apart horizontally.</p></section></div></main>
+</style></head><body><main><div class="eyebrow">WINDOW ARCADE / V1.25</div><h1>LED matrix lab</h1><p>Preview animated Christmas motifs, play games and compare real matrix layouts before buying the LEDs.</p><div class="layout"><section class="panel"><h2>Matrix configuration</h2><label>Layout preset<select id="preset"><option value="22,42,50,25">Half window · mixed pitch (924)</option><option value="44,42,25,25" selected>Half window · dense (1,848)</option><option value="48,20,50,50">Full window · coarse (960)</option><option value="88,42,25,25">Full window · dense (3,696)</option><option value="73,69,15,15">Half window · 15 mm (5,037)</option><option value="146,69,15,15">Full window · 15 mm (10,074)</option><option value="24,20,50,50">Half window · coarse (480)</option><option value="custom">Custom</option></select></label><div class="fields" style="margin-top:12px"><label>Columns<input id="cols" type="number" min="8" max="160" value="44"></label><label>Rows<input id="rows" type="number" min="12" max="100" value="42"></label><label>Horizontal pitch (mm)<input id="px" type="number" min="10" max="100" value="25"></label><label>Vertical pitch (mm)<input id="py" type="number" min="10" max="100" value="25"></label></div><button id="apply" style="width:100%;margin:12px 0">Apply layout</button><div class="metric"><span>Artwork</span><strong id="artPack">Standard</strong></div><div class="metric"><span>Pixels</span><strong id="count"></strong></div><div class="metric"><span>Centre-to-centre span</span><strong id="span"></strong></div><div class="metric"><span>Est. full-white 12V draw*</span><strong id="amps"></strong></div><label style="margin-top:15px">Preview brightness <span id="blabel">65%</span><input id="bright" type="range" min="10" max="100" value="65"></label><p class="note">*Planning estimate at 8–10 mA per seed pixel, not a measured rating. Preview brightness is visual only.</p></section><section class="panel preview"><h2>Live display preview</h2><label>Display mode<select id="mode"><option value="bike" selected>Santa on a motorbike · burnout animation</option><option value="chimney">Santa popping out of a chimney</option><option value="stuck">Santa stuck in the chimney · kicking boots</option><option value="train">Christmas steam train · three carriages</option><option value="fishing">Santa fishing · rocking tinny</option><option value="ute">Santa in a ute · pothole gag</option><option value="kenworth">Santa in a Kenworth T909</option><option value="game">Santa's Ride · vertical runner</option><option value="auto">Santa's Ride · automatic demo</option><option value="snow">Christmas snowfall</option><option value="test">RGB / grid test</option></select></label><div class="buttons"><button class="primary" id="start">Start / restart</button><button id="pause">Pause</button></div><label style="margin-bottom:8px">Viewing distance (relative preview)<select id="distance"><option value="5">5 m · full-size reference</option><option value="10">10 m · half size</option><option value="20">20 m · quarter size</option></select></label><div class="display"><canvas id="screen" aria-label="Simulated LED matrix"></canvas></div><p class="note" id="distanceNote"></p><div class="status"><span id="state">Ready</span><span id="score">Score 0</span><span id="best">Best 0</span></div><div class="controls" id="gameControls"><button id="left" aria-label="Move left">◀ LEFT</button><button id="right" aria-label="Move right">RIGHT ▶</button></div><div class="status" id="gameLegend" style="justify-content:center;gap:18px"><span style="color:#35ef70">✚ Green present = collect</span><span style="color:#ff653a">🔥 Fire = avoid</span></div><p class="note" id="gameHelp">Use the arrow keys, A/D or the buttons. Collect bright green presents with white ribbons. Avoid flickering red-orange flames. The first 10 seconds spawn only presents, then the ride gets gradually harder. The canvas represents the actual physical pitch; mixed spacing makes pixels wider apart horizontally.</p></section></div></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), canvas=$('screen'), ctx=canvas.getContext('2d');
-let W=44,H=42,PX=25,PY=25,frame=new Uint8Array(W*H*3), brightness=.65, mode='bike', running=false, paused=false, elapsed=0, spawn=0, player=11, objects=[], score=0, best=0, held={left:false,right:false}, last=0, roadScroll=0, dead=false, lastHazard=-100;
+let W=44,H=42,PX=25,PY=25,frame=new Uint8Array(W*H*3), brightness=.65, mode='bike', running=false, paused=false, elapsed=0, spawn=0, player=11, objects=[], score=0, best=0, held={left:false,right:false}, last=0, roadScroll=0, dead=false, lastHazard=-100, newRecord=false;
 try{best=Number(localStorage.getItem('windowArcadeBest')||0)||0}catch(e){}
 const C={off:[0,0,0],road:[25,27,32],edge:[155,175,190],snow:[22,37,46],dash:[175,140,30],red:[245,24,40],white:[255,245,225],skin:[255,155,92],black:[9,12,19],grey:[130,155,170],gold:[255,190,18],green:[13,155,60],trunk:[125,64,26],blue:[35,90,245]};
 function pixel(x,y,c){x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W||y>=H)return;let i=(y*W+x)*3;frame[i]=c[0];frame[i+1]=c[1];frame[i+2]=c[2]}
@@ -14,7 +14,7 @@ function rect(x,y,w,h,c){for(let j=0;j<h;j++)for(let i=0;i<w;i++)pixel(x+i,y+j,c
 function sprite(cx,top,art,palette){let left=Math.round(cx-(art[0].length-1)/2);art.forEach((r,y)=>[...r].forEach((k,x)=>{if(palette[k])pixel(left+x,top+y,palette[k])}))}
 function bounds(){let left=Math.max(1,Math.floor(W*.21)),right=Math.min(W-2,Math.ceil(W*.79));return [left,right]}
 function playerY(){return H-9}
-function reset(start=false){let [l,r]=bounds();player=(l+r)/2;objects=[];score=0;elapsed=0;spawn=0;roadScroll=0;lastHazard=-100;dead=false;paused=false;running=start;held.left=held.right=false;$('pause').textContent='Pause';updateStatus()}
+function reset(start=false){let [l,r]=bounds();player=(l+r)/2;objects=[];score=0;elapsed=0;spawn=0;roadScroll=0;lastHazard=-100;dead=false;newRecord=false;paused=false;running=start;held.left=held.right=false;$('pause').textContent='Pause';updateStatus()}
 function updateStatus(){$('artPack').textContent=usesHD()&&['bike','chimney','fishing'].includes(mode)?'HD · 15 mm':usesWide()&&['bike','chimney','fishing','ute','kenworth','stuck','train'].includes(mode)?'Widescreen · 25 mm':'Standard';for(const id of ['gameControls','gameLegend','gameHelp','score','best'])$(id).hidden=mode!=='game'; $('state').textContent=mode==='game'?(dead?'Game over — restart':paused?'Paused':running?(elapsed<10?'Warm-up — collect presents':elapsed<30?'Easy start':'Playing'):'Ready — press Start'):(paused?'Paused':'Demo running');$('score').textContent=mode==='game'?'Score '+score:'';$('best').textContent='Best '+best;}
 function updateDistance(){const d=Number($('distance').value)||5,k=5/d,aspect=canvas.width/canvas.height;canvas.style.setProperty('--view-width',100*k+'%');canvas.style.setProperty('--view-px',canvas.width*k+'px');canvas.style.setProperty('--view-vh',50*k*aspect+'vh');const angle=2*Math.atan(W*PX/2000/d)*180/Math.PI;$('distanceNote').textContent='Approx. display width '+angle.toFixed(1)+'° at '+d+' m. Relative scale only; not calibrated to your phone or LED optics.';}
 $('distance').onchange=updateDistance;
@@ -48,7 +48,7 @@ function step(dt){
   o.y+=speed*dt;
   if(!o.hit&&Math.abs(o.x-player)<(o.good?2:o.hitRadius)&&o.y+2>=playerY()+2&&o.y<=playerY()+6){
    o.hit=true;
-   if(o.good){score+=10;if(mode==='game'&&score>best){best=score;try{localStorage.setItem('windowArcadeBest',best)}catch(e){}}}
+   if(o.good){score+=10;if(mode==='game'&&score>best){newRecord=true;best=score;try{localStorage.setItem('windowArcadeBest',best)}catch(e){}}}
    else if(mode==='game'){dead=true;running=false;held.left=held.right=false;}
    updateStatus();
   }
@@ -70,7 +70,58 @@ function flame(o){
  ];
  sprite(o.x,Math.floor(o.y)-4,frames[phase],{R:[255,35,0],O:[255,125,0],Y:[255,230,30]});
 }
-function drawGame(){let [l,r]=bounds();rect(0,0,W,H,C.snow);rect(l,0,r-l+1,H,C.road);for(let y=0;y<H;y++){pixel(l,y,C.edge);pixel(r,y,C.edge);if((y-Math.floor(roadScroll)%8+8)%8<3)pixel(Math.floor((l+r)/2),y,C.dash)}for(let y=-5;y<H;y+=10){let off=Math.floor(roadScroll)%10; if(l>=4)tree(Math.floor(l/2),y+off);if(W-r>=5)tree(Math.floor((W+r)/2),y+off+5)}for(let o of objects){if(o.good)sprite(o.x,Math.floor(o.y),['GWG','WWW','GWG'],{G:[0,255,65],W:C.white});else flame(o)}santa();if(dead){for(let x=0;x<W;x++){pixel(x,0,C.red);pixel(x,H-1,C.red)}for(let y=0;y<H;y++){pixel(0,y,C.red);pixel(W-1,y,C.red)}}}
+
+const SCORE_FONT={
+ A:'010/101/111/101/101',B:'110/101/110/101/110',C:'011/100/100/100/011',
+ E:'111/100/110/100/111',G:'011/100/101/101/011',H:'101/101/111/101/101',
+ I:'111/010/010/010/111',M:'101/111/111/101/101',N:'101/111/111/111/101',
+ O:'010/101/101/101/010',P:'110/101/110/100/100',R:'110/101/110/101/101',
+ S:'011/100/010/001/110',T:'111/010/010/010/010',V:'101/101/101/101/010',
+ W:'101/101/111/111/101',
+ '0':'111/101/101/101/111','1':'010/110/010/010/111','2':'110/001/010/100/111',
+ '3':'110/001/010/001/110','4':'101/101/111/001/001','5':'111/100/110/001/110',
+ '6':'011/100/111/101/111','7':'111/001/010/010/010','8':'111/101/111/101/111',
+ '9':'111/101/111/001/110'
+};
+function scoreText(str,y,c,scale=1,center=W/2,maxWidth=W-2){
+ str=String(str);
+ let width=str.length*4-1,k=Math.max(1,Math.min(scale,Math.floor(maxWidth/width)));
+ let left=Math.round(center-width*k/2);
+ for(const ch of str){
+  const glyph=SCORE_FONT[ch];
+  if(glyph)glyph.split('/').forEach((row,j)=>[...row].forEach((v,i)=>{if(v==='1')rect(left+i*k,y+j*k,k,k,c)}));
+  left+=4*k;
+ }
+}
+function drawGameScoreScreen(){
+ const gold=[255,205,35],white=C.white,green=[20,230,80],red=C.red,edge=dead&&!newRecord?red:green;
+ const k=Math.max(1,Math.floor(H/42)),wide=W>=76&&H>=42;
+ for(let x=0;x<W;x+=2){pixel(x,0,edge);pixel(x,H-1,edge)}
+ for(let y=2;y<H-1;y+=2){pixel(0,y,edge);pixel(W-1,y,edge)}
+ if(H<28||W<28){
+  scoreText(dead?'BEST':'HIGH',2,gold);
+  scoreText(best,Math.max(8,Math.floor(H/2)),white);
+  return;
+ }
+ scoreText(W>=40?(dead?'GAME OVER':'HIGH SCORE'):(dead?'OVER':'BEST'),2*k,dead?red:gold,k);
+ if(!dead){
+  scoreText(best,Math.round(H*.33),gold,Math.min(3*k,Math.floor(H/10)));
+  scoreText(W>=45?'PRESS START':'START',Math.round(H*.78),white,k);
+ }else if(wide){
+  scoreText('SCORE',12*k,white,k,W/4,W/2-4);
+  scoreText(score,20*k,white,3*k,W/4,W/2-4);
+  scoreText(newRecord?'NEW BEST':'HIGH SCORE',12*k,gold,k,3*W/4,W/2-4);
+  scoreText(best,20*k,gold,3*k,3*W/4,W/2-4);
+  scoreText('PRESS START',34*k,green,k);
+ }else{
+  scoreText('SCORE',Math.round(H*.22),white,k);
+  scoreText(score,Math.round(H*.36),white,Math.max(1,Math.floor(H/21)));
+  scoreText(W>=40?(newRecord?'NEW BEST':'HIGH SCORE'):'BEST',Math.round(H*.62),gold,k);
+  scoreText(best,Math.round(H*.76),gold,Math.max(1,Math.floor(H/21)));
+ }
+}
+
+function drawGame(){if(mode==='game'&&(!running||dead)){drawGameScoreScreen();return;}let [l,r]=bounds();rect(0,0,W,H,C.snow);rect(l,0,r-l+1,H,C.road);for(let y=0;y<H;y++){pixel(l,y,C.edge);pixel(r,y,C.edge);if((y-Math.floor(roadScroll)%8+8)%8<3)pixel(Math.floor((l+r)/2),y,C.dash)}for(let y=-5;y<H;y+=10){let off=Math.floor(roadScroll)%10; if(l>=4)tree(Math.floor(l/2),y+off);if(W-r>=5)tree(Math.floor((W+r)/2),y+off+5)}for(let o of objects){if(o.good)sprite(o.x,Math.floor(o.y),['GWG','WWW','GWG'],{G:[0,255,65],W:C.white});else flame(o)}santa();if(dead){for(let x=0;x<W;x++){pixel(x,0,C.red);pixel(x,H-1,C.red)}for(let y=0;y<H;y++){pixel(0,y,C.red);pixel(W-1,y,C.red)}}}
 // Side-view motorcycle motif on a 44 x 42 reference grid.
 // Shared 44 x 42 reference coordinates for scalable LED motifs.
 function motif(){
